@@ -27,6 +27,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
     edition.workspace = true
     publish = false
     EOF
+  ''
+  # Upstream's .cargo/config.toml forces +crt-static on all musl targets, which
+  # fails when linking against dynamically built system libraries such as zstd.
+  + lib.optionalString (stdenv.hostPlatform.isMusl && !stdenv.hostPlatform.isStatic) ''
+    substituteInPlace .cargo/config.toml \
+      --replace-fail '"-C", "target-feature=+crt-static", ' ""
   '';
 
   cargoHash = "sha256-RNfnqA4x1/Tb7IAYJtP5NhMiW5SahQ7AKldIIkz8sYs=";

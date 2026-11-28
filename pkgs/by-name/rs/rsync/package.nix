@@ -41,7 +41,9 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-oQ1ZGCUlHgcPdMmN89qtGV3vTtgbSi3hYWkCauoz9sg=";
   };
 
-  patches = [ ];
+  patches = [
+    ./handle-missing-locale.patch
+  ];
 
   # Remove with the first upstream release that links t_acl against the snprintf fallback.
   postPatch = ''

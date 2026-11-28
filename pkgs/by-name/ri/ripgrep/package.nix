@@ -29,6 +29,13 @@ rustPlatform.buildRustPackage (finalAttrs: {
     hash = "sha256-EW+k5vMcWYUdaTKpcyZcXj9DgIfsiesuJPrOD+5O/O8=";
   };
 
+  # Upstream .cargo/config.toml forces +crt-static and link-self-contained=yes
+  # on x86_64-unknown-linux-musl, which produces a static-PIE binary without
+  # PT_INTERP even when dynamically linked against libjemalloc.so.
+  postPatch = lib.optionalString (stdenv.hostPlatform.isMusl && !stdenv.hostPlatform.isStatic) ''
+    rm -f .cargo/config.toml
+  '';
+
   cargoHash = "sha256-jq74hAlDGhkKHKkiLezAwnR0UDKc7Ydt3KYdMajagz4=";
 
   nativeBuildInputs = [
@@ -37,7 +44,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ]
   ++ lib.optional withPCRE2 pkg-config;
   buildInputs =
-    lib.optional withPCRE2 pcre2 ++ lib.optional stdenv.hostPlatform.isStatic rust-jemalloc-sys;
+    lib.optional withPCRE2 pcre2
+    ++ lib.optional (stdenv.hostPlatform.isStatic || stdenv.hostPlatform.isMusl) rust-jemalloc-sys;
 
   buildFeatures = lib.optional withPCRE2 "pcre2";
 

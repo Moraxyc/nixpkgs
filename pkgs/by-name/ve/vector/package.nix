@@ -50,6 +50,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     # mongodb uses webpki-roots when no tlsCAFile is given.
     # Use SSL_CERT_FILE, which vector sets at startup through openssl-probe.
     ./mongodb-metrics-system-ca.patch
+    # Upstream sets musl rustflags as a string for its cross images (-Lnative=/lib/native-libs),
+    # which cargo cannot merge with the rustflags array from the Nix cargo config.
+    ./cargo-config-drop-musl-native-libs.patch
   ];
 
   cargoHash = "sha256-uPTYbq9wrao44nG1cLisllDxfyPoy6MkS4RP9UdNMMw=";

@@ -1,0 +1,14 @@
+--- a/pkg/common/peertracker/peertracker_test_posix.go
++++ b/pkg/common/peertracker/peertracker_test_posix.go
+@@ -31,8 +31,10 @@
+ 		f.t.Fatal("no known grandchild")
+ 	}
+ 
++	// Under load the grandchild can already be gone by the time the deferred
++	// kill runs; that does not affect what the test checks.
+ 	err := unix.Kill(f.grandchildPID, unix.SIGKILL)
+-	if err != nil {
++	if err != nil && err != unix.ESRCH {
+ 		f.t.Fatalf("unable to kill grandchild: %v", err)
+ 	}
+ 

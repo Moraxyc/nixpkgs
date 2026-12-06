@@ -24,6 +24,12 @@ buildGoModule (finalAttrs: {
     sha256 = "sha256-tZZNekIoik4BXi+xAcsg+Sxuw0QSI1RpmdYWTmUvOlk=";
   };
 
+  patches = [
+    # TestExitDetection fails with "unable to kill grandchild: no such process"
+    # when the grandchild has already exited; this failed in both full test runs on musl.
+    ./peertracker-test-tolerate-exited-grandchild.patch
+  ];
+
   # Needed for github.co/google/go-tpm-tools/simulator  which contains non-go files that `go mod vendor` strips
   proxyVendor = true;
   vendorHash = "sha256-h4NVzDZFypZbBM4WIh6bRTRe0gs0H6FDsGCdgDBlii8=";

@@ -102,6 +102,9 @@ pub fn link_time(path: &Path) -> Result<String> {
 
 /// Formats seconds since the epoch as `YYYY-MM-DD HH:MM:SS` local time.
 pub fn local_time(seconds: i64) -> Result<String> {
+    // libc deprecates time_t on musl ahead of a type change (rust-lang/libc#1848); it is still
+    // the type localtime_r takes.
+    #[allow(deprecated)]
     let time = libc::time_t::try_from(seconds)?;
     // SAFETY: `tm` is plain data that `localtime_r` fully initialises on success.
     let mut tm: libc::tm = unsafe { std::mem::zeroed() };

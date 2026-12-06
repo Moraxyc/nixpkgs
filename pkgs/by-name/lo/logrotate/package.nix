@@ -2,6 +2,7 @@
   lib,
   stdenv,
   fetchFromGitHub,
+  fetchpatch,
   gzip,
   popt,
   autoreconfHook,
@@ -21,6 +22,15 @@ stdenv.mkDerivation (finalAttrs: {
     rev = finalAttrs.version;
     sha256 = "sha256-D7E2mpC7v2kbsb1EyhR6hLvGbnIvGB2MK1n1gptYyKI=";
   };
+
+  patches = [
+    # test-0112 matched glibc's strerror(EOPNOTSUPP) text, which musl spells differently.
+    (fetchpatch {
+      name = "test-avoid-locale-dependent-errno-string.patch";
+      url = "https://github.com/logrotate/logrotate/commit/04b21743980c4e236ca5e8de18173fbd3848573b.patch";
+      hash = "sha256-nRNYAINRrhQS/PJ06s9z0PhgDBDVaz/12FkM8fjhAwc=";
+    })
+  ];
 
   # Logrotate wants to access the 'mail' program; to be done.
   configureFlags = [

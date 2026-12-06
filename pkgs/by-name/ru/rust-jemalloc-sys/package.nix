@@ -9,13 +9,10 @@
 }:
 
 let
-  # On some platforms the unprefixed feature will be ignored:
-  # https://github.com/tikv/jemallocator/blob/ab0676d77e81268cd09b059260c75b38dbef2d51/jemalloc-sys/src/env.rs
-  unprefixed' =
-    unprefixed
-    && !stdenv.hostPlatform.isMusl
-    && !stdenv.hostPlatform.isDarwin
-    && !stdenv.hostPlatform.isAndroid;
+  # On some platforms the unprefixed feature will be ignored. musl has been supported since
+  # tikv-jemalloc-sys 0.6.0 (tikv/jemallocator#70):
+  # https://github.com/tikv/jemallocator/blob/925d69692478/jemalloc-sys/src/env.rs
+  unprefixed' = unprefixed && !stdenv.hostPlatform.isDarwin && !stdenv.hostPlatform.isAndroid;
 
   mkJemallocHook =
     library:

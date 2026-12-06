@@ -50,6 +50,11 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "BUILD_EXTERNAL" false)
     (lib.cmakeBool "ALLOW_EXTERNAL_SPIRV_TOOLS" true)
     (lib.cmakeBool "ALLOW_EXTERNAL_GTEST" finalAttrs.finalPackage.doCheck)
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isMusl [
+    # glslang -t parses shaders on worker threads, which overflow musl's 128 KiB
+    # default thread stack (SIGSEGV in the testsuite). Use glibc's 8 MiB default.
+    (lib.cmakeFeature "CMAKE_EXE_LINKER_FLAGS" "-Wl,-z,stack-size=8388608")
   ];
 
   doCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;

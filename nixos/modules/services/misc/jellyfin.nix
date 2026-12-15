@@ -52,6 +52,7 @@ let
       <EncodingThreadCount>${
         if cfg.transcoding.threadCount != null then toString cfg.transcoding.threadCount else "-1"
       }</EncodingThreadCount>
+      <EnableSegmentDeletion>${boolToString cfg.transcoding.deleteSegments}</EnableSegmentDeletion>
       <EnableThrottling>${boolToString cfg.transcoding.throttleTranscoding}</EnableThrottling>
       <EnableTonemapping>${boolToString cfg.transcoding.enableToneMapping}</EnableTonemapping>
       <EnableSubtitleExtraction>${boolToString cfg.transcoding.enableSubtitleExtraction}</EnableSubtitleExtraction>
@@ -315,7 +316,7 @@ in
 
         deleteSegments = mkOption {
           type = bool;
-          default = true;
+          default = false;
           description = ''
             Delete transcoding segments when finished.
           '';
